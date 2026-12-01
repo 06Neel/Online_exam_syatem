@@ -10,14 +10,19 @@ export const COSTS_DEFAULT = { hint: 0.5, fifty: 1, extraTime: 0, skip: 0 };
 export const NEGATIVE_DEFAULT = 0.25;
 export const REFRESHER_MULT = 0.8; // auto-revision questions are slightly discounted
 
-export const round2 = (n) => (Number.isFinite(Number(n)) ? Math.round(Number(n) * 100) / 100 : 0);
+export const round2 = (n) =>
+  Number.isFinite(Number(n)) ? Math.round(Number(n) * 100) / 100 : 0;
 
 /** Merge saved marks over the defaults and resolve one question's worth. */
 export function marksFor(difficulty, boss, marks) {
-  const m = { ...MARKS_DEFAULT, ...(marks && typeof marks === 'object' ? marks : {}) };
-  const pick = (v, dflt) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? round2(v) : dflt);
+  const m = {
+    ...MARKS_DEFAULT,
+    ...(marks && typeof marks === "object" ? marks : {}),
+  };
+  const pick = (v, dflt) =>
+    Number.isFinite(Number(v)) && Number(v) >= 0 ? round2(v) : dflt;
   if (boss) return pick(m.boss, pick(m.hard, MARKS_DEFAULT.hard));
-  const d = difficulty in MARKS_DEFAULT ? difficulty : 'medium';
+  const d = difficulty in MARKS_DEFAULT ? difficulty : "medium";
   return pick(m[d], MARKS_DEFAULT[d]);
 }
 
@@ -39,39 +44,46 @@ export function marksFor(difficulty, boss, marks) {
  * @returns {{earned:number, base:number, penalties:number, breakdown:Array<{label:string, value:number}>}}
  */
 export function scoreAnswer(p) {
-  const base = (Number.isFinite(Number(p.questionMarks)) && Number(p.questionMarks) >= 0)
-    ? round2(p.questionMarks)
-    : marksFor(p.difficulty, !!p.boss, p.marks);
-  const costs = { ...COSTS_DEFAULT, ...(p.costs && typeof p.costs === 'object' ? p.costs : {}) };
+  const base =
+    Number.isFinite(Number(p.questionMarks)) && Number(p.questionMarks) >= 0
+      ? round2(p.questionMarks)
+      : marksFor(p.difficulty, !!p.boss, p.marks);
+  const costs = {
+    ...COSTS_DEFAULT,
+    ...(p.costs && typeof p.costs === "object" ? p.costs : {}),
+  };
   const breakdown = [];
-  const isMatch = typeof p.matchTotal === 'number' && p.matchTotal > 0;
+  const isMatch = typeof p.matchTotal === "number" && p.matchTotal > 0;
 
   let mainPart = 0;
-  let mainLabel = 'Not this time';
+  let mainLabel = "Not this time";
 
   if (isMatch) {
-    const pairs = Math.max(0, Math.min(Number(p.matchCorrect) || 0, p.matchTotal));
+    const pairs = Math.max(
+      0,
+      Math.min(Number(p.matchCorrect) || 0, p.matchTotal),
+    );
     if (pairs === p.matchTotal) {
       mainPart = base;
-      mainLabel = 'All pairs matched';
+      mainLabel = "All pairs matched";
     } else if (pairs > 0) {
       mainPart = round2((base * pairs) / p.matchTotal);
       mainLabel = `${pairs}/${p.matchTotal} pairs matched (partial)`;
     } else {
-      mainLabel = 'Not enough pairs';
+      mainLabel = "Not enough pairs";
     }
   } else if (p.correct) {
     mainPart = base;
-    mainLabel = p.boss ? 'Boss defeated' : 'Correct';
+    mainLabel = p.boss ? "Boss defeated" : "Correct";
   } else if (p.timedOut) {
-    mainLabel = 'Time ran out';
+    mainLabel = "Time ran out";
   }
 
   breakdown.push({ label: mainLabel, value: round2(mainPart) });
 
   if (p.refresher && mainPart !== 0) {
     const adj = round2(mainPart * (REFRESHER_MULT - 1));
-    if (adj) breakdown.push({ label: 'Refresher (×0.8)', value: adj });
+    if (adj) breakdown.push({ label: "Refresher (×0.8)", value: adj });
     mainPart = round2(mainPart + adj);
   }
 
@@ -87,10 +99,13 @@ export function scoreAnswer(p) {
   let negative = 0;
   const wrongNoCredit = !p.correct && !p.timedOut && mainPart === 0;
   if (p.negativeMarking && wrongNoCredit) {
-    negative = round2(Number.isFinite(Number(p.negativeAmount)) && Number(p.negativeAmount) >= 0
-      ? p.negativeAmount
-      : NEGATIVE_DEFAULT);
-    if (negative > 0) breakdown.push({ label: 'Wrong answer', value: -negative });
+    negative = round2(
+      Number.isFinite(Number(p.negativeAmount)) && Number(p.negativeAmount) >= 0
+        ? p.negativeAmount
+        : NEGATIVE_DEFAULT,
+    );
+    if (negative > 0)
+      breakdown.push({ label: "Wrong answer", value: -negative });
   }
 
   return {
@@ -102,7 +117,11 @@ export function scoreAnswer(p) {
 }
 
 export function powerupLabel(id) {
-  return { hint: 'Hint', fifty: '50-50', extraTime: 'Extra time', skip: 'Skip' }[id] || id;
+  return (
+    { hint: "Hint", fifty: "50-50", extraTime: "Extra time", skip: "Skip" }[
+      id
+    ] || id
+  );
 }
 
 /** Format a mark total for display/CSV: up to 2 decimals, no trailing zeros. */
@@ -118,7 +137,13 @@ export function teamSummary(members) {
   const correct = members.reduce((s, m) => s + m.correct, 0);
   const wrong = members.reduce((s, m) => s + m.wrong, 0);
   const attempted = correct + wrong;
-  return { score, correct, wrong, accuracy: attempted ? correct / attempted : 0, size: members.length };
+  return {
+    score,
+    correct,
+    wrong,
+    accuracy: attempted ? correct / attempted : 0,
+    size: members.length,
+  };
 }
 
 export function powerupsUsedCount(p) {
@@ -135,8 +160,12 @@ export function comparePlayers(a, b) {
   const pa = powerupsUsedCount(a);
   const pb = powerupsUsedCount(b);
   if (pa !== pb) return pa - pb;
-  const fa = Number.isFinite(a.finishedAt) ? a.finishedAt : Number.POSITIVE_INFINITY;
-  const fb = Number.isFinite(b.finishedAt) ? b.finishedAt : Number.POSITIVE_INFINITY;
+  const fa = Number.isFinite(a.finishedAt)
+    ? a.finishedAt
+    : Number.POSITIVE_INFINITY;
+  const fb = Number.isFinite(b.finishedAt)
+    ? b.finishedAt
+    : Number.POSITIVE_INFINITY;
   if (fa !== fb) return fa - fb;
   return (a.totalTime || 0) - (b.totalTime || 0);
 }
@@ -155,7 +184,7 @@ export const comparePlayersSelfPaced = comparePlayers;
 export function rankTeams(players) {
   const groups = new Map();
   for (const p of players || []) {
-    const name = p.team ? String(p.team).trim() : '';
+    const name = p.team ? String(p.team).trim() : "";
     if (!name) continue;
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(p);
@@ -171,13 +200,16 @@ export function rankTeams(players) {
       members: ms.map((m) => m.nickname),
     };
   });
-  rows.sort((a, b) => (b.score - a.score)
-    || (b.avg - a.avg)
-    || (b.accuracy - a.accuracy)
-    || a.name.localeCompare(b.name));
+  rows.sort(
+    (a, b) =>
+      b.avg - a.avg ||
+      b.accuracy - a.accuracy ||
+      b.score - a.score ||
+      a.name.localeCompare(b.name),
+  );
   return rows.map((t, i) => ({ ...t, rank: i + 1 }));
 }
 
 export function hintsUsed(p) {
-  return (p.powerupsUsed || []).filter((u) => u && u.kind === 'hint').length;
+  return (p.powerupsUsed || []).filter((u) => u && u.kind === "hint").length;
 }

@@ -90,8 +90,14 @@
     "boss": false,
     "prompt": "Which TWO statements about the Python shell (the REPL) are true? (choose 2)",
     "options": [
-      { "id": "a", "text": "It shows a >>> prompt and runs each line as soon as you press Enter" },
-      { "id": "b", "text": "You must save a .py file before the shell will run anything" },
+      {
+        "id": "a",
+        "text": "It shows a >>> prompt and runs each line as soon as you press Enter"
+      },
+      {
+        "id": "b",
+        "text": "You must save a .py file before the shell will run anything"
+      },
       { "id": "c", "text": "You can type 2 + 2 and it answers 4 immediately" },
       { "id": "d", "text": "It is the only way to run a Python program" }
     ],
@@ -122,10 +128,22 @@
     "prompt": "This file should print Hello and then Bye, but Python stops with an error before printing anything. What is wrong?",
     "code": "print(\"Hello)\nprint(\"Bye\")",
     "options": [
-      { "id": "a", "text": "Line 1: the text opens with a quote but never gets its closing quote" },
-      { "id": "b", "text": "Line 2: print must be written with a capital P, Print" },
-      { "id": "c", "text": "Line 1: print() needs two pieces of text inside it" },
-      { "id": "d", "text": "Line 2: strings in Python must always use single quotes" }
+      {
+        "id": "a",
+        "text": "Line 1: the text opens with a quote but never gets its closing quote"
+      },
+      {
+        "id": "b",
+        "text": "Line 2: print must be written with a capital P, Print"
+      },
+      {
+        "id": "c",
+        "text": "Line 1: print() needs two pieces of text inside it"
+      },
+      {
+        "id": "d",
+        "text": "Line 2: strings in Python must always use single quotes"
+      }
     ],
     "answer": ["a"],
     "explanation": "Text has to be wrapped in a matching pair of quotes, and line 1 opens one without ever closing it, so Python reports a syntax error before the first line runs. Line 2 is perfectly fine: its quotes are correctly paired and print with a small p is the correct spelling.",
@@ -155,7 +173,10 @@
     "pairs": [
       { "left": "REPL", "right": "type a line and see the answer at once" },
       { "left": "script", "right": "a saved .py file you run in one go" },
-      { "left": "interpreter", "right": "the program that reads and runs your code" },
+      {
+        "left": "interpreter",
+        "right": "the program that reads and runs your code"
+      },
       { "left": "IDLE", "right": "the simple editor that comes with Python" }
     ],
     "explanation": "The interpreter is the engine that actually reads and runs your Python, while IDLE is just a friendly window with an editor and a shell built around it. A REPL is the mode where each line runs the moment you press Enter, and a script is that same kind of code saved into a file to be run as one whole program.",
@@ -183,8 +204,14 @@
     "boss": false,
     "prompt": "A program runs print(\"Score:\", 7 + 5) on its first line and then print(\"Level\", 2 * 3) on its second line. What appears when you run it?",
     "options": [
-      { "id": "a", "text": "Score: 12 on the first line, Level 6 on the second" },
-      { "id": "b", "text": "Score: 7 + 5 on the first line, Level 2 * 3 on the second" },
+      {
+        "id": "a",
+        "text": "Score: 12 on the first line, Level 6 on the second"
+      },
+      {
+        "id": "b",
+        "text": "Score: 7 + 5 on the first line, Level 2 * 3 on the second"
+      },
       { "id": "c", "text": "Score:12 on the first line, Level6 on the second" },
       { "id": "d", "text": "One single line reading: Score: 12 Level 6" }
     ],
@@ -235,9 +262,18 @@
     "prompt": "Python reads this file happily but stops on line 2 with an error. Which kind of mistake is it?",
     "code": "total = 10\naverage = total / 0\nprint(average)",
     "options": [
-      { "id": "a", "text": "A runtime error: the maths tries to divide by zero" },
-      { "id": "b", "text": "A syntax error: Python does not allow the / symbol" },
-      { "id": "c", "text": "A syntax error: total has not been given a number yet" },
+      {
+        "id": "a",
+        "text": "A runtime error: the maths tries to divide by zero"
+      },
+      {
+        "id": "b",
+        "text": "A syntax error: Python does not allow the / symbol"
+      },
+      {
+        "id": "c",
+        "text": "A syntax error: total has not been given a number yet"
+      },
       { "id": "d", "text": "No error at all - it prints 0" }
     ],
     "answer": ["a"],
@@ -265,12 +301,15 @@
     "type": "code-output",
     "boss": false,
     "prompt": "You are typing into the Python shell (the >>> prompt), one line at a time. First you type the line below and press Enter, then on the next line you type the second line and press Enter. What does the shell show?",
-    "code": "print(\"Hi\")\n\"Hi\"",
+    "code": ">>> print(\"Hi\")\n>>> \"Hi\"",
     "options": [
       { "id": "a", "text": "First line: Hi     Second line: 'Hi'" },
       { "id": "b", "text": "First line: 'Hi'     Second line: Hi" },
       { "id": "c", "text": "Hi on the first line and Hi on the second line" },
-      { "id": "d", "text": "'Hi' on the first line and 'Hi' on the second line" }
+      {
+        "id": "d",
+        "text": "'Hi' on the first line and 'Hi' on the second line"
+      }
     ],
     "answer": ["a"],
     "explanation": "print() hands the value to the screen without any decoration, so the first line is just Hi. When you type a value with no print() around it, the shell shows you a display version of it (often called its repr), and for text that means single quotes, so you can tell it is a piece of text rather than the name of a variable.",
@@ -298,8 +337,14 @@
     "boss": false,
     "prompt": "Match each thing you can type with what it does.",
     "pairs": [
-      { "left": "python --version", "right": "shows which Python version is installed" },
-      { "left": "python game.py", "right": "runs the program saved in game.py" },
+      {
+        "left": "python --version",
+        "right": "shows which Python version is installed"
+      },
+      {
+        "left": "python game.py",
+        "right": "runs the program saved in game.py"
+      },
       { "left": "print(\"Hi\")", "right": "prints Hi in the terminal" },
       { "left": ">>>", "right": "the prompt meaning the shell is waiting" }
     ],
@@ -329,8 +374,14 @@
     "prompt": "You save this as calc.py, open a terminal in that folder and run python calc.py. What happens on the screen?",
     "code": "print(\"Start\")\nprint(\"Half of 10 is\", 10 / 0)\nprint(\"Done\")",
     "options": [
-      { "id": "a", "text": "Start is printed, then Python stops with a ZeroDivisionError and Done never appears" },
-      { "id": "b", "text": "A syntax error is reported before anything is printed, because 10 / 0 is not allowed" },
+      {
+        "id": "a",
+        "text": "Start is printed, then Python stops with a ZeroDivisionError and Done never appears"
+      },
+      {
+        "id": "b",
+        "text": "A syntax error is reported before anything is printed, because 10 / 0 is not allowed"
+      },
       { "id": "c", "text": "Start, then Half of 10 is 5.0, then Done" },
       { "id": "d", "text": "Start, then a blank line, then Done" }
     ],

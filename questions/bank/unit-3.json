@@ -74,7 +74,8 @@
     "explanation": "The condition x > 5 asks whether 3 is greater than 5, which is False. When the condition fails, Python skips the indented block under the if and runs the else block instead, so it prints small.",
     "analogy": "It is like a bouncer with one height rule: pass the test and you go one way, fail it and you are sent the other way.",
     "mini": {
-      "prompt": "If score = 40, what does this print?\nif score >= 50:\n    print('pass')\nelse:\n    print('fail')",
+      "prompt": "If score = 40, what does this print?",
+      "code": "if score >= 50:\n    print('pass')\nelse:\n    print('fail')",
       "type": "mcq",
       "options": [
         { "id": "a", "text": "pass" },
@@ -122,9 +123,15 @@
     "prompt": "This code should print 'yes' because x is greater than 5, but Python refuses to run it. What is the real problem?",
     "code": "x = 10\nif x > 5:\nprint('yes')",
     "options": [
-      { "id": "a", "text": "print('yes') is not indented, so Python cannot see it as part of the if" },
+      {
+        "id": "a",
+        "text": "print('yes') is not indented, so Python cannot see it as part of the if"
+      },
       { "id": "b", "text": "x = 10 must be written as x == 10" },
-      { "id": "c", "text": "The single quotes around 'yes' must be changed to double quotes" },
+      {
+        "id": "c",
+        "text": "The single quotes around 'yes' must be changed to double quotes"
+      },
       { "id": "d", "text": "The condition needs round brackets: if (x > 5):" }
     ],
     "answer": ["a"],
@@ -186,7 +193,10 @@
       "prompt": "What does random.randint(1, 6) produce?",
       "type": "mcq",
       "options": [
-        { "id": "a", "text": "a whole number from 1 to 6, with both ends included" },
+        {
+          "id": "a",
+          "text": "a whole number from 1 to 6, with both ends included"
+        },
         { "id": "b", "text": "only the number 1" },
         { "id": "c", "text": "a decimal such as 3.42" },
         { "id": "d", "text": "a whole number from 0 to 5" }
@@ -207,8 +217,14 @@
     "pairs": [
       { "left": "0", "right": "counts as False, so the if block is skipped" },
       { "left": "'hello'", "right": "counts as True, so the if block runs" },
-      { "left": "'' (empty text)", "right": "counts as False, there is nothing inside it" },
-      { "left": "'0' (the text zero)", "right": "counts as True, it is a non-empty piece of text" }
+      {
+        "left": "'' (empty text)",
+        "right": "counts as False, there is nothing inside it"
+      },
+      {
+        "left": "'0' (the text zero)",
+        "right": "counts as True, it is a non-empty piece of text"
+      }
     ],
     "explanation": "Python lets almost any value act as a True or False answer: the number zero and empty things such as an empty string are False, while any other number or any text with something in it is True. The tricky one is the text '0' - it looks like zero but it is still a word, so it counts as True.",
     "analogy": "It is like an empty mailbox: an empty box means there is nothing to read, but one single letter - even one that just says zero - makes it worth opening.",
@@ -236,9 +252,18 @@
     "prompt": "This code should print 'medium' when x is 3, but Python stops with an error before printing anything. What is the real problem?",
     "code": "x = 3\nif x > 5:\n    print('big')\nelse if x > 2:\n    print('medium')",
     "options": [
-      { "id": "a", "text": "'else if' is not a Python word - the second line must start with elif" },
-      { "id": "b", "text": "The second condition should be x >= 2 instead of x > 2" },
-      { "id": "c", "text": "The two keywords must be joined together as elseif" },
+      {
+        "id": "a",
+        "text": "'else if' is not a Python word - the second line must start with elif"
+      },
+      {
+        "id": "b",
+        "text": "The second condition should be x >= 2 instead of x > 2"
+      },
+      {
+        "id": "c",
+        "text": "The two keywords must be joined together as elseif"
+      },
       { "id": "d", "text": "print('medium') is missing an else block after it" }
     ],
     "answer": ["a"],
