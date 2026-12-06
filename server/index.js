@@ -9,8 +9,8 @@ import { loadBank, saveQuestion, deleteQuestion, getFacts, unitsSummary, publicQ
 import { SessionStore } from './sessions.js';
 import { MAX_AGE_MS } from './snapshots.js';
 import { evaluateBadges, badgeById } from '../shared/badges.js';
-import { shuffleOptions, buildQuiz } from '../shared/quiz.js';
-import { marksFor } from '../shared/scoring.js';
+import { shuffleOptions, buildQuiz, judge } from '../shared/quiz.js';
+import { marksFor, round2 } from '../shared/scoring.js';
 import { validateQuestions } from '../shared/validate.js';
 import { fileUnitList, DEFAULT_SET_NAME } from '../shared/units.js';
 import { getUnits, saveUnits, validateUnits } from './units.js';
@@ -650,12 +650,13 @@ io.on('connection', (socket) => {
         const top = entries[0];
         const q = session.currentQuestion();
         const opt = top && q?.options?.find((o) => o.id === top[0]);
+        const isRevealed = session.phase === 'reveal';
         session.emitAll('class:mistake', {
           count: top ? top[1] : 0,
           option: opt || null,
           options: q?.options || [],
-          answer: q?.answer || null,
-          explanation: q?.explanation,
+          answer: isRevealed ? (q?.answer || null) : null,
+          explanation: isRevealed ? q?.explanation : null,
         });
         break;
       }
@@ -822,19 +823,40 @@ io.on('connection', (socket) => {
     const ev = player.events[player.events.length - 1];
     if (!ev) return cb?.({ error: 'no question in progress' });
     if (ev.miniCorrect) return cb?.({ ok: true, earned: 0 });
-    const ok = !!payload.correct;
+
+    const q = session.bankQuestion(ev.id);
+    if (!q || !q.mini) return cb?.({ error: 'no mini question for this challenge' });
+
+    const answer = payload.answer !== undefined ? payload.answer : payload.correct;
+    const judged = judge(q.mini, answer, player);
+    const ok = judged.correct;
+
     ev.miniPresented = true;
     ev.miniCorrect = ok;
-    // the mini pays the question's own marks (not a fixed bonus)
-    const earned = ok ? marksFor(ev.difficulty, ev.boss, session.config.marks) : 0;
-    player.score += earned;
+    // Choice 1 Option A: Award 50% partial credit of base marks
+    const baseMarks = marksFor(ev.difficulty, ev.boss, session.config.marks);
+    const earned = ok ? round2(baseMarks * 0.5) : 0;
+    player.score = round2(player.score + earned);
     if (ok) {
       const before = new Set(player.badges);
       player.badges = evaluateBadges(player.events);
       player.newBadges = player.badges.filter((b) => !before.has(b));
     }
     session.broadcastLeaderboard();
-    cb?.({ ok: true, earned });
+    session.persist();
+    cb?.({
+      ok: true,
+      correct: ok,
+      earned,
+      correctAnswer: q.mini.answer ?? q.mini.accepted ?? null,
+      explanation: q.mini.explanation,
+    });
+  }));
+
+  socket.on('player:finish', guard((_payload, cb) => {
+    if (!session || !player) return cb?.({ error: 'join a session first' });
+    if (!session.currentPaced) return cb?.({ error: 'finishing early is only for self-paced quizzes' });
+    cb?.(session.finishPlayer(player));
   }));
 
   socket.on('player:ping', guard(() => {

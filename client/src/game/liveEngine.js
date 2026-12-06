@@ -125,9 +125,15 @@ export class LiveEngine {
     return res?.error ? { error: res.error } : res;
   }
 
-  async mini(correct) {
-    const res = await emitAck('player:mini', { correct });
+  async mini(answer) {
+    const payload = typeof answer === 'object' && answer !== null && 'answer' in answer ? answer : { answer };
+    const res = await emitAck('player:mini', payload);
     return res || { ok: true, earned: 0 };
+  }
+
+  async finish() {
+    const res = await emitAck('player:finish', {});
+    return res || { ok: true };
   }
 
   leave() {

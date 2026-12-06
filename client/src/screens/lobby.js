@@ -1,14 +1,25 @@
-import { h, mount, toast, themeSwitch } from '../ui.js';
-import { getActive, clearActive } from '../game/session.js';
-import { enterSession } from '../game/enterSession.js';
-import { store, save } from '../state.js';
-import { go } from '../main.js';
-import { fmtMarks } from '../../../shared/scoring.js';
+import { h, mount, toast, themeSwitch } from "../ui.js";
+import { getActive, clearActive } from "../game/session.js";
+import { enterSession } from "../game/enterSession.js";
+import { store, save } from "../state.js";
+import { go } from "../main.js";
+import { fmtMarks } from "../../../shared/scoring.js";
+import { UI_TIMINGS, FX } from "../constants.js";
+import { icon } from "../icons.js";
+import { copyText } from "../qrcodeUi.js";
 
-export const title = 'Lobby';
+export const title = "Lobby";
 
 let unsubs = [];
 let resuming = false;
+
+const PYTHON_LOBBY_FACTS = [
+  "Python was named after British comedy group Monty Python, not the snake.",
+  "Indentation in Python isn't just style - it defines the code structure.",
+  "In Python, everything is an object: functions, integers, and even modules.",
+  "Python 3.0 was released in 2008 and introduced cleaner Unicode and division.",
+  "List comprehensions are faster than manual loops because they run in optimized C.",
+];
 
 export function render(root) {
   const active = getActive();
@@ -16,116 +27,409 @@ export function render(root) {
     // a reload in the lobby: quietly rejoin so the student keeps their seat
     if (store.code && store.nickname && !resuming) {
       resuming = true;
-      mount(root, h('div', { class: 'screen narrow' },
-        h('div', { class: 'card center' },
-          h('h1', { class: 'muted' }, 'Putting you back in the lobby…'))));
-      enterSession({ code: store.code, nickname: store.nickname, team: store.team })
-        .then(() => { resuming = false; render(root); })
+      mount(
+        root,
+        h(
+          "div",
+          { class: "screen lobby-screen" },
+          h(
+            "div",
+            { class: "card center", style: { padding: "40px" } },
+            h("h1", { class: "muted" }, "Reconnecting to lobby…"),
+          ),
+        ),
+      );
+      enterSession({
+        code: store.code,
+        nickname: store.nickname,
+        team: store.team,
+      })
+        .then(() => {
+          resuming = false;
+          render(root);
+        })
         .catch((e) => {
           resuming = false;
-          save({ code: '' });   // that session is gone - start from Home
-          go('#/');
-          toast(e.message || 'This session is no longer open.', 'bad', 4500);
+          save({ code: "" }); // that session is gone - start from Home
+          go("#/");
+          toast(
+            e.message || "This session is no longer open.",
+            "bad",
+            UI_TIMINGS.TOAST_LONG_MS,
+          );
         });
       return;
     }
-    go('#/');
+    go("#/");
     return;
   }
 
   const { engine, meta } = active;
-  if (meta.started) { go('#/play'); return; }
+  if (meta.started) {
+    go("#/play");
+    return;
+  }
 
-  const roster = h('div', { class: 'roster' }, h('div', { class: 'p' }, h('span', null, `${store.nickname} (you)`)));
-  const countEl = h('span', { class: 'chip' }, '1 player');
+  const rosterGrid = h("div", { class: "lobby-roster-grid" });
+  const countEl = h(
+    "span",
+    { class: "chip row", style: { gap: "6px", alignItems: "center" } },
+    icon("users", 14),
+    "1 player",
+  );
 
-  const costs = { hint: 0.5, fifty: 1, extraTime: 0, skip: 0, ...(meta.costs || {}) };
-  const costNote = (n) => (Number(n) > 0 ? ` (-${fmtMarks(n)} marks)` : ' (free)');
+  const costs = {
+    hint: 0.5,
+    fifty: 1,
+    extraTime: 0,
+    skip: 0,
+    ...(meta.costs || {}),
+  };
+  const costNote = (n) =>
+    Number(n) > 0 ? ` (-${fmtMarks(n)} marks)` : " (free)";
+
   const tips = [
-    `💡 You can use a Hint${costNote(costs.hint)} if you get stuck - nobody sees it.`,
-    '🏆 Every question is worth its own marks: easy 1, medium 1.5, hard 2 (bosses 2).',
-    '🐛 Wrong answers give you a mini "try again" question on the same idea.',
-    meta.negativeMarking
-      ? `⚠️ Negative marking is ON: a wrong answer costs ${fmtMarks(meta.negativeAmount ?? 0.25)} marks. Timeouts and skips are never penalised.`
-      : '✅ No negative marking - a wrong answer simply scores 0 for that question.',
+    {
+      iconName: "lightbulb",
+      title: "Hints available",
+      desc: `Use hints${costNote(costs.hint)} anytime when stuck.`,
+    },
+    {
+      iconName: "award",
+      title: "Points per question",
+      desc: "Easy 1, Medium 1.5, Hard 2 (Boss questions 2 marks).",
+    },
+    {
+      iconName: "refreshCw",
+      title: "Revise & Mini",
+      desc: "A miss gives you an instant mini retry on the same concept.",
+    },
+    {
+      iconName: "shieldCheck",
+      title: "Negative marking",
+      desc: meta.negativeMarking
+        ? `Negative marking is ON: wrong answers cost ${fmtMarks(meta.negativeAmount ?? 0.25)} marks. Skips & timeouts are safe.`
+        : "Negative marking is OFF: incorrect answers simply score 0.",
+    },
   ];
 
-  mount(root,
-    h('div', { class: 'screen narrow' },
-      h('div', { class: 'card center' },
-        h('h1', { class: 'muted lobby-title' }, 'Join with this code:'),
-        h('div', { class: 'bigcode', 'aria-label': `Game code ${store.code.split('').join(' ')}` }, store.code || '····'),
-        h('div', { class: 'row', style: { justifyContent: 'center', marginTop: '6px' } },
-          h('span', { class: 'chip topic' }, store.nickname),
-          store.team ? h('span', { class: 'chip' }, `👥 ${store.team}`) : null,
-          countEl)),
+  const randomFact =
+    PYTHON_LOBBY_FACTS[Math.floor(Math.random() * PYTHON_LOBBY_FACTS.length)];
 
-      h('div', { class: 'card' },
-        h('div', { class: 'spread', style: { marginBottom: '12px' } },
-          h('h2', { style: { margin: 0 } }, 'Players in the room'),
-          h('button', { class: 'btn small ghost', onClick: () => leave() }, 'Leave')),
-        roster),
+  mount(
+    root,
+    h(
+      "div",
+      { class: "screen lobby-screen" },
 
-      h('div', { class: 'card' },
-        h('h3', null, 'How this works'),
-        h('ul', { style: { margin: 0, paddingLeft: '20px', color: 'var(--muted)' } },
-          tips.map((t) => h('li', { style: { marginBottom: '6px' } }, t))),
-        themeSwitch('Light mode', { marginTop: '14px' })),
+      // Header row
+      h(
+        "div",
+        {
+          class: "row",
+          style: { marginBottom: "16px", justifyContent: "space-between" },
+        },
+        h(
+          "button",
+          {
+            class: "btn small ghost row",
+            style: { gap: "6px", alignItems: "center" },
+            onClick: () => leave(),
+          },
+          icon("arrowLeft", 14),
+          "Leave room",
+        ),
+        h(
+          "div",
+          { class: "row", style: { gap: "10px", alignItems: "center" } },
+          themeSwitch("Light mode"),
+        ),
+      ),
 
-      h('p', { class: 'center muted', id: 'waiting' }, 'Waiting for the teacher to start…')
-    )
+      // Room Header Card
+      h(
+        "div",
+        { class: "card lobby-header-card" },
+        h(
+          "div",
+          { class: "lobby-header-inner" },
+          h(
+            "div",
+            { class: "lobby-code-block" },
+            h(
+              "div",
+              {
+                class: "muted small",
+                style: {
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  fontWeight: "700",
+                },
+              },
+              "Game PIN",
+            ),
+            h(
+              "div",
+              { class: "lobby-code-row" },
+              h("div", { class: "bigcode mono" }, store.code || "····"),
+              h(
+                "button",
+                {
+                  class: "btn ghost small row",
+                  style: { gap: "6px", alignItems: "center" },
+                  title: "Copy PIN",
+                  onClick: async () => {
+                    const ok = await copyText(store.code);
+                    toast(
+                      ok ? "Game PIN copied" : "Copy failed",
+                      ok ? "good" : "bad",
+                    );
+                  },
+                },
+                icon("copy", 16),
+                "Copy",
+              ),
+            ),
+          ),
+          h(
+            "div",
+            { class: "lobby-status-block" },
+            h(
+              "div",
+              {
+                class: "lobby-pulsing-badge row",
+                style: { gap: "8px", alignItems: "center" },
+              },
+              h("span", { class: "dot pulse good" }),
+              h(
+                "span",
+                { id: "waiting", style: { fontWeight: "600" } },
+                "Waiting for host to start…",
+              ),
+            ),
+            h(
+              "div",
+              {
+                class: "row",
+                style: { gap: "8px", flexWrap: "wrap", marginTop: "10px" },
+              },
+              h(
+                "span",
+                {
+                  class: "chip topic row",
+                  style: { gap: "6px", alignItems: "center" },
+                },
+                icon("user", 13),
+                store.nickname,
+              ),
+              store.team
+                ? h(
+                    "span",
+                    {
+                      class: "chip row",
+                      style: { gap: "6px", alignItems: "center" },
+                    },
+                    icon("users", 13),
+                    store.team,
+                  )
+                : null,
+              countEl,
+            ),
+          ),
+        ),
+      ),
+
+      // 2-Column Main Layout
+      h(
+        "div",
+        { class: "lobby-grid" },
+
+        // Left Column: Player Roster Deck
+        h(
+          "div",
+          { class: "card lobby-roster-card" },
+          h(
+            "div",
+            {
+              class: "spread",
+              style: { alignItems: "center", marginBottom: "16px" },
+            },
+            h(
+              "div",
+              { class: "row", style: { gap: "8px", alignItems: "center" } },
+              icon("users", 20),
+              h("h2", { style: { margin: 0 } }, "Players in the room"),
+            ),
+            countEl,
+          ),
+          rosterGrid,
+        ),
+
+        // Right Column: Match Rules & Tips Deck
+        h(
+          "div",
+          { class: "stack", style: { gap: "16px" } },
+          h(
+            "div",
+            { class: "card" },
+            h(
+              "div",
+              {
+                class: "row",
+                style: {
+                  gap: "8px",
+                  alignItems: "center",
+                  marginBottom: "12px",
+                },
+              },
+              icon("sliders", 18),
+              h("h3", { style: { margin: 0 } }, "Match rules & scoring"),
+            ),
+            h(
+              "div",
+              { class: "lobby-rules-list" },
+              tips.map((t) =>
+                h(
+                  "div",
+                  { class: "lobby-rule-item" },
+                  h("div", { class: "lobby-rule-icon" }, icon(t.iconName, 18)),
+                  h(
+                    "div",
+                    null,
+                    h("b", null, t.title),
+                    h("div", { class: "muted small" }, t.desc),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          h(
+            "div",
+            { class: "card trivia-card" },
+            h(
+              "div",
+              {
+                class: "row",
+                style: {
+                  gap: "8px",
+                  alignItems: "center",
+                  marginBottom: "8px",
+                },
+              },
+              icon("sparkles", 18),
+              h("h4", { style: { margin: 0 } }, "While you wait…"),
+            ),
+            h(
+              "p",
+              { class: "muted small", style: { margin: 0, lineHeight: "1.5" } },
+              randomFact,
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 
   const renderRoster = (names) => {
-    roster.textContent = '';
-    names.forEach((n, i) => roster.appendChild(
-      h('div', { class: 'p' },
-        h('span', { class: 'dot attempting' }),
-        h('span', null, n + (n === store.nickname ? ' (you)' : '')))));
-    countEl.textContent = `${names.length} player${names.length > 1 ? 's' : ''}`;
+    rosterGrid.textContent = "";
+    names.forEach((n) =>
+      rosterGrid.appendChild(
+        h(
+          "div",
+          { class: `lobby-player-chip ${n === store.nickname ? "is-me" : ""}` },
+          icon("user", 16),
+          h(
+            "span",
+            { class: "player-name" },
+            n + (n === store.nickname ? " (you)" : ""),
+          ),
+        ),
+      ),
+    );
+    countEl.textContent = `${names.length} player${names.length > 1 ? "s" : ""}`;
   };
+
   const names = [store.nickname];
   renderRoster(names);
 
-  unsubs.push(engine.on('peer-joined', (p) => {
-    if (!names.includes(p.nickname)) names.push(p.nickname);
-    renderRoster(names);
-    document.getElementById('waiting')?.scrollIntoView({ block: 'nearest' });
-  }));
+  unsubs.push(
+    engine.on("peer-joined", (p) => {
+      if (!names.includes(p.nickname)) names.push(p.nickname);
+      renderRoster(names);
+    }),
+  );
 
-  unsubs.push(engine.on('question', () => {
-    toast('The game has started!', 'gold');
-    go('#/play');
-  }));
+  unsubs.push(
+    engine.on("question", () => {
+      if (typeof navigator !== "undefined" && navigator.vibrate) {
+        try {
+          navigator.vibrate(FX.HAPTIC_START_PATTERN);
+        } catch {
+          /* noop */
+        }
+      }
+      toast("The game has started!", "gold");
+      go("#/play");
+    }),
+  );
 
-  unsubs.push(engine.on('control', (p) => {
-    if (p.action === 'pause') toast('⏸️ Paused by teacher', 'gold');
-  }));
+  unsubs.push(
+    engine.on("control", (p) => {
+      if (p.action === "pause") toast("Paused by teacher", "gold");
+    }),
+  );
 
-  unsubs.push(engine.on('rejoined', (res) => {
-    // back online in the lobby: if the quiz started while we were away, follow
-    if (res?.started) { meta.started = true; toast('The game has started!', 'gold'); go('#/play'); }
-  }));
+  unsubs.push(
+    engine.on("rejoined", (res) => {
+      if (res?.started) {
+        meta.started = true;
+        if (typeof navigator !== "undefined" && navigator.vibrate) {
+          try {
+            navigator.vibrate(FX.HAPTIC_START_PATTERN);
+          } catch {
+            /* noop */
+          }
+        }
+        toast("The game has started!", "gold");
+        go("#/play");
+      }
+    }),
+  );
 
-  unsubs.push(engine.on('session-lost', (msg) => {
-    clearActive();
-    go('#/join');
-    toast(msg || 'This session is no longer open.', 'bad', 4500);
-  }));
+  unsubs.push(
+    engine.on("session-lost", (msg) => {
+      clearActive();
+      go("#/join");
+      toast(
+        msg || "This session is no longer open.",
+        "bad",
+        UI_TIMINGS.TOAST_LONG_MS,
+      );
+    }),
+  );
 
-  unsubs.push(engine.on('end', () => {
-    clearActive();
-    go('#/results');
-  }));
+  unsubs.push(
+    engine.on("end", () => {
+      clearActive();
+      go("#/results");
+    }),
+  );
 }
 
 function leave() {
   getActive()?.engine.leave?.();
   clearActive();
-  go('#/');
+  go("#/");
 }
 
 export function destroy() {
-  unsubs.forEach((u) => { try { u?.(); } catch { /* noop */ } });
+  unsubs.forEach((u) => {
+    try {
+      u?.();
+    } catch {
+      /* noop */
+    }
+  });
   unsubs = [];
 }
