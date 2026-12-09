@@ -200,42 +200,24 @@ export async function initStore() {
 
     unsubscribeW?.();
     unsubscribeR?.();
-    const retryQueue = [];
-    async function flushQueue() {
-      while (retryQueue.length) {
-        const item = retryQueue[0];
-        if (item.type === 'write') await upsert(rel(item.path), item.data);
-        else await dropPath(rel(item.path), item.tree);
-        retryQueue.shift();
-      }
-    }
-
     unsubscribeW = onDataWritten(async (path, data) => {
       if (!mirrorable(path)) return;
       try {
         await upsert(rel(path), data);
-        if (unreachable) {
-          unreachable = false;
-          await flushQueue();
-        }
+        unreachable = false;
       } catch (e) {
         if (!unreachable) console.error(`[store] lost the database connection, changes are NOT being mirrored: ${e.message}`);
         unreachable = true;
-        retryQueue.push({ type: 'write', path, data });
       }
     });
     unsubscribeR = onDataRemoved(async (path, tree) => {
       if (!mirrorable(path, tree)) return;
       try {
         await dropPath(rel(path), tree);
-        if (unreachable) {
-          unreachable = false;
-          await flushQueue();
-        }
+        unreachable = false;
       } catch (e) {
         if (!unreachable) console.error(`[store] lost the database connection, deletions are NOT being mirrored: ${e.message}`);
         unreachable = true;
-        retryQueue.push({ type: 'remove', path, tree });
       }
     });
 

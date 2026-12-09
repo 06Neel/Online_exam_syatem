@@ -123,22 +123,10 @@
     "prompt": "There is exactly one bug in this code. What is it?",
     "code": "nums = [3, 1, 2]\nnums = nums.sort()\nprint(nums[0])",
     "options": [
-      {
-        "id": "a",
-        "text": "sort() returns None, so nums becomes None and nums[0] fails."
-      },
-      {
-        "id": "b",
-        "text": "sort() does not work on numbers, so the list must contain words instead."
-      },
-      {
-        "id": "c",
-        "text": "Indexing starts at 1, so it should be nums[1] after sorting."
-      },
-      {
-        "id": "d",
-        "text": "print(nums[0]) should be written as print(nums) to show the sorted list."
-      }
+      { "id": "a", "text": "sort() returns None, so nums becomes None and nums[0] fails." },
+      { "id": "b", "text": "sort() does not work on numbers, so the list must contain words instead." },
+      { "id": "c", "text": "Indexing starts at 1, so it should be nums[1] after sorting." },
+      { "id": "d", "text": "print(nums[0]) should be written as print(nums) to show the sorted list." }
     ],
     "answer": ["a"],
     "explanation": "sort() puts the list in order but returns None, because it edits the list directly instead of handing a new one back. That means nums = nums.sort() overwrites the list with None: the list really did become [1, 2, 3] first, but then the variable lost it, and asking for None[0] raises a TypeError. The fix is simply nums.sort() on its own line with no equals sign.",
@@ -167,22 +155,10 @@
     "prompt": "Match each list method with what it does.",
     "pairs": [
       { "left": "nums.append(9)", "right": "adds 9 to the end of the list" },
-      {
-        "left": "nums.pop()",
-        "right": "removes the last item and gives it back"
-      },
-      {
-        "left": "nums.sort()",
-        "right": "arranges the items in order and returns None"
-      },
-      {
-        "left": "nums.remove(9)",
-        "right": "deletes the first item that equals 9"
-      },
-      {
-        "left": "nums.insert(0, 9)",
-        "right": "puts 9 at the very front of the list"
-      }
+      { "left": "nums.pop()", "right": "removes the last item and gives it back" },
+      { "left": "nums.sort()", "right": "arranges the items in order and returns None" },
+      { "left": "nums.remove(9)", "right": "deletes the first item that equals 9" },
+      { "left": "nums.insert(0, 9)", "right": "puts 9 at the very front of the list" }
     ],
     "explanation": "append() and insert() both add items but at opposite ends, while pop() and remove() both take items away but pick them differently: pop() takes the last one by position, remove() takes the first one that equals a value. sort() is the odd one out because it works on the list itself and returns None, so never write nums = nums.sort().",
     "analogy": "Think of a to-do list: you can add a task at the bottom, slot one at the very top, cross off the bottom task, cross off the first task mentioning milk, or rewrite the whole list in alphabetical order.",
@@ -293,18 +269,9 @@
     "prompt": "There is exactly one bug in this code. What is it?",
     "code": "name = 'Python'\nname.append('!')\nprint(name)",
     "options": [
-      {
-        "id": "a",
-        "text": "name is a string, and strings have no append() method; use name + '!' instead."
-      },
-      {
-        "id": "b",
-        "text": "append() only accepts numbers, so it should be name.append(33)."
-      },
-      {
-        "id": "c",
-        "text": "append() would work if the quotes were swapped to double quotes."
-      },
+      { "id": "a", "text": "name is a string, and strings have no append() method; use name + '!' instead." },
+      { "id": "b", "text": "append() only accepts numbers, so it should be name.append(33)." },
+      { "id": "c", "text": "append() would work if the quotes were swapped to double quotes." },
       { "id": "d", "text": "There is no error; print(name) will show Python!." }
     ],
     "answer": ["a"],
@@ -354,10 +321,9 @@
     "id": "u6-q12",
     "unit": 6,
     "difficulty": "hard",
-    "type": "code-output",
+    "type": "mcq",
     "boss": true,
-    "prompt": "What is the output of this code?",
-    "code": "def tidy(items):\n    items.reverse()\n    items.sort()\n    return items\n\nnums = [3, 1, 2]\nsame = tidy(nums)\nprint(nums, same)",
+    "prompt": "What is the output of this code?\n\ndef tidy(items):\n    items.reverse()\n    items.sort()\n    return items\n\nnums = [3, 1, 2]\nsame = tidy(nums)\nprint(nums, same)",
     "options": [
       { "id": "a", "text": "[1, 2, 3] [1, 2, 3]" },
       { "id": "b", "text": "[3, 1, 2] [3, 1, 2]" },
@@ -368,8 +334,7 @@
     "explanation": "A list handed to a function is the same list, not a copy, so reverse() and sort() rearrange nums itself and after the call nums really is [1, 2, 3]. The line return items hands back that very same list, so same points to it too and print shows [1, 2, 3] twice. If the function had ended with return items.sort() instead, same would be None, because sort() returns None.",
     "analogy": "Handing your house keys to a friend does not give them a photocopy of the house: whatever they move around inside is moved around in your real house, and when they hand the keys back they are handing back that same house.",
     "mini": {
-      "prompt": "What does this code print?",
-      "code": "def add_one(items):\n    items.append(1)\n    return items\n\nnums = [7]\nadd_one(nums)\nprint(nums)",
+      "prompt": "def add_one(items):\n    items.append(1)\n    return items\n\nnums = [7]\nadd_one(nums)\nprint(nums)",
       "type": "mcq",
       "options": [
         { "id": "a", "text": "[7]" },

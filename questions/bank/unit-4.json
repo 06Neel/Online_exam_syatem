@@ -7,19 +7,10 @@
     "boss": false,
     "prompt": "You have written the same 5-line block of score-printing code in three different places in your program. What is the best thing to do?",
     "options": [
-      {
-        "id": "a",
-        "text": "Move the block into a function and call that function three times"
-      },
-      {
-        "id": "b",
-        "text": "Copy it into a fourth place so no version ever goes missing"
-      },
+      { "id": "a", "text": "Move the block into a function and call that function three times" },
+      { "id": "b", "text": "Copy it into a fourth place so no version ever goes missing" },
       { "id": "c", "text": "Delete two copies and keep only the first one" },
-      {
-        "id": "d",
-        "text": "Write a long comment above each of the three copies"
-      }
+      { "id": "d", "text": "Write a long comment above each of the three copies" }
     ],
     "answer": ["a"],
     "explanation": "Putting repeated code inside a def means there is only one copy in the whole program, so you fix it in one place and every call picks up the change. It also makes the main part of the program short enough to read at a glance.",
@@ -28,10 +19,7 @@
       "prompt": "What is the point of a parameter such as name in def greet(name)?",
       "type": "mcq",
       "options": [
-        {
-          "id": "a",
-          "text": "the same function can be used with different names"
-        },
+        { "id": "a", "text": "the same function can be used with different names" },
         { "id": "b", "text": "it prints the greeting automatically" },
         { "id": "c", "text": "it makes the function run twice" },
         { "id": "d", "text": "it is only there for decoration" }
@@ -134,22 +122,10 @@
     "boss": false,
     "prompt": "Match each Python loop word to what it does.",
     "pairs": [
-      {
-        "left": "for",
-        "right": "repeats a set number of times, usually with range()"
-      },
-      {
-        "left": "while",
-        "right": "repeats as long as its condition stays True"
-      },
-      {
-        "left": "break",
-        "right": "leaves the loop immediately, skipping the rest"
-      },
-      {
-        "left": "continue",
-        "right": "jumps to the next round, skipping what is left here"
-      }
+      { "left": "for", "right": "repeats a set number of times, usually with range()" },
+      { "left": "while", "right": "repeats as long as its condition stays True" },
+      { "left": "break", "right": "leaves the loop immediately, skipping the rest" },
+      { "left": "continue", "right": "jumps to the next round, skipping what is left here" }
     ],
     "explanation": "A for loop is for rounds you can count in advance, a while loop repeats until something changes, and break and continue let you bend those rules from inside a running loop. Knowing which one a situation needs makes the rest of the code easy to choose.",
     "analogy": "Think of for as ten press-ups you counted out loud, while as press-ups until the kitchen timer rings, break as stopping early, and continue as skipping just the one that hurts.",
@@ -177,16 +153,10 @@
     "prompt": "This code is meant to count down from 3 and then stop, but it never ends. What is the real problem?",
     "code": "n = 3\nwhile n > 0:\n    print(n)",
     "options": [
-      {
-        "id": "a",
-        "text": "n is never changed inside the loop, so the condition never becomes False"
-      },
+      { "id": "a", "text": "n is never changed inside the loop, so the condition never becomes False" },
       { "id": "b", "text": "The condition should be n < 0 instead of n > 0" },
       { "id": "c", "text": "print(n) should be written as print(n - 1)" },
-      {
-        "id": "d",
-        "text": "A while loop is missing a colon after the condition"
-      }
+      { "id": "d", "text": "A while loop is missing a colon after the condition" }
     ],
     "answer": ["a"],
     "explanation": "A while loop only stops when its condition turns False, and nothing in this loop ever changes n. Since n stays 3 forever, n > 0 stays True forever and the loop prints 3 without end. The colon after the condition is already there, so that is not the issue.",
@@ -267,14 +237,8 @@
     "prompt": "This loop is supposed to print 1 to 5, but it stops at 4. What is the real bug?",
     "code": "for i in range(1, 5):\n    print(i)",
     "options": [
-      {
-        "id": "a",
-        "text": "range leaves out its second number, so the end must be 6"
-      },
-      {
-        "id": "b",
-        "text": "The arguments are the wrong way round: it should be range(5, 1)"
-      },
+      { "id": "a", "text": "range leaves out its second number, so the end must be 6" },
+      { "id": "b", "text": "The arguments are the wrong way round: it should be range(5, 1)" },
       { "id": "c", "text": "print(i) needs to be indented one more space" },
       { "id": "d", "text": "A for loop cannot print more than one line" }
     ],
@@ -330,10 +294,9 @@
     "id": "u4-q11",
     "unit": 4,
     "difficulty": "hard",
-    "type": "code-output",
+    "type": "mcq",
     "boss": false,
-    "prompt": "What is the output of this code?",
-    "code": "n = 0\nwhile True:\n    n = n + 1\n    if n % 2 == 0:\n        continue\n    if n > 7:\n        break\n    print(n)",
+    "prompt": "What is the output of this code?\n\nn = 0\nwhile True:\n    n = n + 1\n    if n % 2 == 0:\n        continue\n    if n > 7:\n        break\n    print(n)",
     "options": [
       { "id": "a", "text": "1\n3\n5\n7" },
       { "id": "b", "text": "1\n3\n5\n7\n9" },
@@ -347,10 +310,7 @@
       "prompt": "In that code, what does continue do?",
       "type": "mcq",
       "options": [
-        {
-          "id": "a",
-          "text": "skips the rest of this round and jumps back to the loop test"
-        },
+        { "id": "a", "text": "skips the rest of this round and jumps back to the loop test" },
         { "id": "b", "text": "ends the loop completely" },
         { "id": "c", "text": "prints n on the next line anyway" },
         { "id": "d", "text": "runs the loop backwards" }

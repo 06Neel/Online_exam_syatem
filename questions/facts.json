@@ -1,9 +1,9 @@
 {
   "bugs": [
-    "Bug of the Day: Overwriting Python built-in names like list = [1, 2, 3] or str = 'hello' silently shadows the built-in functions. Later, calling list() or str() crashes with a TypeError: 'list' object is not callable.",
+    "Bug of the Day: Python is not named after the snake - Guido van Rossum named it after Monty Python's Flying Circus, the comedy group. So never blame the reptile for your syntax error.",
     "Bug of the Day: Naming your own file time.py (or any module name) can shadow Python's real module, so 'import time' starts loading YOUR file instead. Your code then fails in a very confusing way.",
     "Bug of the Day: A classic off-by-one error happens because counting starts at 0, so range(5) gives 0, 1, 2, 3, 4 - beginners happily wait for the number 5 that never arrives.",
-    "Bug of the Day: == compares two values while = assigns one. Writing x == 5 on its own line accidentally does nothing, while trying to write if x = 5: stops immediately with a SyntaxError because Python forbids assignments inside condition checks.",
+    "Bug of the Day: == compares two values while = assigns one, so writing if x == 5 = 3 by habit can silently change your variable instead of checking it. Two tiny symbols, two completely different jobs.",
     "Bug of the Day: In 1996 a rocket veered off course because a big number was squeezed into a smaller space and lost precision. Overflow errors were breaking things long before your Python homework did.",
     "Bug of the Day: The Y2K worry was really an off-by-two-digits problem: years were stored as 99, and some systems turned the year 2000 back into 1900.",
     "Bug of the Day: A missing colon, or a stray tab where spaces belong, can stop Python in its tracks. Whitespace is part of the language here, not decoration.",

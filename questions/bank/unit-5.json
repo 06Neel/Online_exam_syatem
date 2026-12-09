@@ -123,22 +123,10 @@
     "prompt": "There is exactly one bug in this code. What is it?",
     "code": "s = 'hello'\ns[0] = 'H'\nprint(s)",
     "options": [
-      {
-        "id": "a",
-        "text": "Strings cannot be changed in place, so assigning to s[0] raises an error."
-      },
-      {
-        "id": "b",
-        "text": "Python indexes start at 1, so it should be s[1] = 'H'."
-      },
-      {
-        "id": "c",
-        "text": "The quotes must match, so s should also be written with double quotes."
-      },
-      {
-        "id": "d",
-        "text": "print(s) has to run before the change, otherwise the new letter is lost."
-      }
+      { "id": "a", "text": "Strings cannot be changed in place, so assigning to s[0] raises an error." },
+      { "id": "b", "text": "Python indexes start at 1, so it should be s[1] = 'H'." },
+      { "id": "c", "text": "The quotes must match, so s should also be written with double quotes." },
+      { "id": "d", "text": "print(s) has to run before the change, otherwise the new letter is lost." }
     ],
     "answer": ["a"],
     "explanation": "Strings are immutable, which is a fancy way of saying their characters cannot be swapped after the string exists, so s[0] = 'H' is not allowed. Python indexes do start at 0, so the second choice is wrong, and mixing quote styles is perfectly fine in Python. To get a new text you build a fresh string, for example s = 'H' + s[1:].",
@@ -167,18 +155,9 @@
     "prompt": "Match each string method with what it does.",
     "pairs": [
       { "left": "text.upper()", "right": "turns every letter into capitals" },
-      {
-        "left": "text.lower()",
-        "right": "turns every letter into small letters"
-      },
-      {
-        "left": "text.find('x')",
-        "right": "gives the index of the first 'x', or -1 if missing"
-      },
-      {
-        "left": "text.count('x')",
-        "right": "counts how many times 'x' appears"
-      }
+      { "left": "text.lower()", "right": "turns every letter into small letters" },
+      { "left": "text.find('x')", "right": "gives the index of the first 'x', or -1 if missing" },
+      { "left": "text.count('x')", "right": "counts how many times 'x' appears" }
     ],
     "explanation": "Each method answers a different question about the same string: upper() and lower() only change how the letters look, find() tells you where something first appears, and count() tells you how many times it happens. Remember that upper() and lower() give back a brand new string, because strings themselves are immutable.",
     "analogy": "It is like asking four questions about one page of text: shout it in capitals, whisper it, point to where a word first shows up, and tally how many times it appears.",
@@ -289,22 +268,10 @@
     "prompt": "There is exactly one bug in this line of code. What is it?",
     "code": "print(\"She said \"hi\"\")",
     "options": [
-      {
-        "id": "a",
-        "text": "The inner quotes close the string too early; escape them with a backslash or use single quotes on the outside."
-      },
-      {
-        "id": "b",
-        "text": "print() cannot print a sentence that contains more than one word."
-      },
-      {
-        "id": "c",
-        "text": "The word hi must be stored in a variable before it can be printed."
-      },
-      {
-        "id": "d",
-        "text": "The parentheses are missing a comma between the two parts."
-      }
+      { "id": "a", "text": "The inner quotes close the string too early; escape them with a backslash or use single quotes on the outside." },
+      { "id": "b", "text": "print() cannot print a sentence that contains more than one word." },
+      { "id": "c", "text": "The word hi must be stored in a variable before it can be printed." },
+      { "id": "d", "text": "The parentheses are missing a comma between the two parts." }
     ],
     "answer": ["a"],
     "explanation": "Python reads up to the second quote mark and believes the string has ended, so the letters hi sitting in the middle are a syntax error. A backslash before a quote tells Python that this quote is part of the text rather than the end of the string, and that is what escaping means. Another way out is to wrap the whole thing in single quotes so the inner double quotes are free to appear.",
@@ -353,14 +320,7 @@
       "explanation": "join() places ', ' between the items and nowhere else, so the result is simply a, b."
     },
     "hint": "Decide for each line whether you are gluing, repeating, counting, cutting a slice, or joining list pieces.",
-    "tags": [
-      "strings",
-      "concatenation",
-      "repetition",
-      "slicing",
-      "join",
-      "match"
-    ]
+    "tags": ["strings", "concatenation", "repetition", "slicing", "join", "match"]
   },
   {
     "id": "u5-q12",
@@ -368,25 +328,12 @@
     "difficulty": "hard",
     "type": "mcq",
     "boss": true,
-    "prompt": "Suppose you then run the line t[0] = 'X'. Which statement is correct?",
-    "code": "s = 'adventure'\nt = s[2:6]",
+    "prompt": "s = 'adventure'\nt = s[2:6]\nSuppose you then run the line t[0] = 'X'. Which statement is correct?",
     "options": [
-      {
-        "id": "a",
-        "text": "t is 'vent', and t[0] = 'X' raises an error because strings cannot change in place."
-      },
-      {
-        "id": "b",
-        "text": "t is 'vent', and t[0] = 'X' changes t into 'Xent'."
-      },
-      {
-        "id": "c",
-        "text": "t is 'adve', and t[0] = 'X' changes both t and s."
-      },
-      {
-        "id": "d",
-        "text": "t is 'vent', and t[0] = 'X' changes both t and s because they share characters."
-      }
+      { "id": "a", "text": "t is 'vent', and t[0] = 'X' raises an error because strings cannot change in place." },
+      { "id": "b", "text": "t is 'vent', and t[0] = 'X' changes t into 'Xent'." },
+      { "id": "c", "text": "t is 'adve', and t[0] = 'X' changes both t and s." },
+      { "id": "d", "text": "t is 'vent', and t[0] = 'X' changes both t and s because they share characters." }
     ],
     "answer": ["a"],
     "explanation": "The slice s[2:6] takes indexes 2, 3, 4 and 5 and stops before 6, so t is 'vent' rather than 'adve', which would be s[0:4]. Slicing always builds a new string, and strings are immutable, so trying t[0] = 'X' raises a TypeError instead of changing anything. Because t is a separate brand new string, even a successful change could never reach back into s.",

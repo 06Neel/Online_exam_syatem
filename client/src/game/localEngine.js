@@ -1,7 +1,7 @@
 // Practice mode engine: runs entirely on the client, same scoring rules as live.
 import { scoreAnswer, marksFor, round2, MARKS_DEFAULT, COSTS_DEFAULT, NEGATIVE_DEFAULT } from '../../../shared/scoring.js';
 import { evaluateBadges, badgeById, ENCOURAGEMENTS } from '../../../shared/badges.js';
-import { timerFor, strengthMap, BAND_INFO, judge } from '../../../shared/quiz.js';
+import { timerFor, strengthMap, BAND_INFO } from '../../../shared/quiz.js';
 import { request } from '../net.js';
 
 export class LocalEngine {
@@ -97,7 +97,7 @@ export class LocalEngine {
       ? Math.max(0, Date.now() - this.roundStarted)
       : Math.round(Math.min(this.duration, this.duration - this._timeLeftFraction() * this.duration));
 
-    const judged = judge(q, answer);
+    const judged = judgeLocal(q, answer);
     const res = scoreAnswer({
       difficulty: q.difficulty,
       boss: q.boss,
@@ -230,30 +230,19 @@ export class LocalEngine {
     return { error: 'Unknown power-up.' };
   }
 
-  async mini(answer) {
+  async mini(correct) {
     const ev = this.lastEvent;
     if (!ev || !ev.miniPresented || ev.miniCorrect) return { ok: true, earned: 0 };
-    const q = this.current;
-    const mini = q?.mini;
-    const given = typeof answer === 'object' && answer !== null && 'answer' in answer ? answer.answer : answer;
-    const judged = mini ? judge(mini, given) : { correct: !!answer };
-    ev.miniCorrect = judged.correct;
-    // Choice 1 Option A: Award 50% partial credit
-    const baseMarks = marksFor(ev.difficulty, ev.boss, this.config.marks);
-    const earned = judged.correct ? round2(baseMarks * 0.5) : 0;
-    this.player.score = round2(this.player.score + earned);
-    if (judged.correct) {
+    ev.miniCorrect = !!correct;
+    // the mini pays the question's own marks (not a fixed bonus)
+    const earned = correct ? marksFor(ev.difficulty, ev.boss, this.config.marks) : 0;
+    this.player.score += earned;
+    if (correct) {
       const before = new Set(this.player.badges);
       this.player.badges = evaluateBadges(this.player.events);
       this.player.newBadges = this.player.badges.filter((b) => !before.has(b));
     }
-    return {
-      ok: true,
-      correct: judged.correct,
-      earned,
-      correctAnswer: mini?.answer ?? mini?.accepted ?? null,
-      explanation: mini?.explanation,
-    };
+    return { ok: true, earned };
   }
 
   /** advance to the next question (the list is built once - nothing is ever re-inserted) */
@@ -310,6 +299,22 @@ export class LocalEngine {
   }
 }
 
-// judge is imported from shared/quiz.js
+function judgeLocal(q, given) {
+  if (given == null || given === '' || (Array.isArray(given) && !given.length)) return { correct: false, given: null };
+  if (q.type === 'fill-blank') {
+    const norm = (s) => String(s ?? '').trim().replace(/^["']|["']$/g, '').toLowerCase();
+    return { correct: (q.accepted || []).some((a) => norm(a) === norm(given)), given: String(given) };
+  }
+  if (q.type === 'match') {
+    const map = given && typeof given === 'object' ? given : {};
+    const pairs = q.pairs || [];
+    const ok = pairs.filter((p, i) => map[i] === p.right).length;
+    return { correct: ok === pairs.length, matchCorrect: ok, matchTotal: pairs.length, given: map };
+  }
+  const arr = Array.isArray(given) ? given : [given];
+  const target = [...(q.answer || [])].sort();
+  const got = [...arr].sort();
+  return { correct: target.length === got.length && target.every((t, i) => t === got[i]), given: got.join(',') };
+}
 
 export { BAND_INFO, strengthMap };

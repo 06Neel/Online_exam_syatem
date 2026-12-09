@@ -1,6 +1,6 @@
 // Building a quiz run: level order, question sampling, option shuffling
 // and the auto-revision ("refresher") picker.
-import { makeRng } from "./rng.js";
+import { makeRng } from './rng.js';
 
 export const DEFAULT_TIMERS = { easy: 30, medium: 40, hard: 50, bossExtra: 10 };
 export const MAX_REFRESHERS_PER_LEVEL = 2;
@@ -13,29 +13,18 @@ export const MAX_REFRESHERS_PER_LEVEL = 2;
  */
 export function timerFor(q, overrides = {}, commonSeconds = null) {
   const own = Number(q?.timeLimit);
-  if (Number.isFinite(own) && own > 0)
-    return Math.round(Math.min(300, Math.max(1, own)));
+  if (Number.isFinite(own) && own > 0) return Math.round(Math.min(300, Math.max(1, own)));
   const common = Number(commonSeconds);
-  if (Number.isFinite(common) && common > 0)
-    return Math.round(Math.min(300, Math.max(1, common)));
+  if (Number.isFinite(common) && common > 0) return Math.round(Math.min(300, Math.max(1, common)));
   const base = overrides[q.difficulty] ?? DEFAULT_TIMERS[q.difficulty] ?? 40;
-  return Math.round(
-    base + (q.boss ? (overrides.bossExtra ?? DEFAULT_TIMERS.bossExtra) : 0),
-  );
+  return Math.round(base + (q.boss ? (overrides.bossExtra ?? DEFAULT_TIMERS.bossExtra) : 0));
 }
 
 /**
  * Pick which questions this session will ask, in order.
  * Levels run in syllabus order; each level ends with its boss question.
  */
-export function buildQuiz({
-  bank,
-  units,
-  count = 20,
-  difficulty = "mixed",
-  seed = "seed",
-  teamMode = false,
-}) {
+export function buildQuiz({ bank, units, count = 20, difficulty = 'mixed', seed = 'seed', teamMode = false }) {
   const rng = makeRng(seed);
   const chosenUnits = (units && units.length ? units : [1, 2, 3, 4, 5, 6, 7])
     .slice()
@@ -44,8 +33,7 @@ export function buildQuiz({
   const byUnit = {};
   for (const u of chosenUnits) {
     let pool = bank.filter((q) => q.unit === u);
-    if (difficulty !== "mixed")
-      pool = pool.filter((q) => q.difficulty === difficulty);
+    if (difficulty !== 'mixed') pool = pool.filter((q) => q.difficulty === difficulty);
     if (pool.length === 0) pool = bank.filter((q) => q.unit === u);
     byUnit[u] = rng.shuffle(pool);
   }
@@ -56,8 +44,7 @@ export function buildQuiz({
   const nonBossCount = {};
   let remaining = Math.max(activeUnits.length, count);
 
-  for (const u of activeUnits)
-    nonBossCount[u] = Math.max(1, byUnit[u].filter((q) => !q.boss).length);
+  for (const u of activeUnits) nonBossCount[u] = Math.max(1, byUnit[u].filter((q) => !q.boss).length);
 
   const totalNonBoss = activeUnits.reduce((s, u) => s + nonBossCount[u], 0);
   const wantsAll = count >= totalNonBoss + activeUnits.length;
@@ -91,8 +78,7 @@ export function buildQuiz({
     const boss = all.find((q) => q.boss);
     const normal = all.filter((q) => !q.boss).slice(0, perUnit[u]);
     for (const q of normal) questions.push({ ...q, refresher: false });
-    if (boss && (wantsAll || perUnit[u] >= 1))
-      questions.push({ ...boss, refresher: false });
+    if (boss && (wantsAll || perUnit[u] >= 1)) questions.push({ ...boss, refresher: false });
   }
 
   return questions;
@@ -104,21 +90,17 @@ export function buildQuiz({
  */
 export function chooseRefreshers({
   bank,
-  events = [], // player's answer history
+  events = [],        // player's answer history
   currentUnit = 1,
-  seen = new Set(), // question ids already shown to this player
+  seen = new Set(),   // question ids already shown to this player
   limit = MAX_REFRESHERS_PER_LEVEL,
-  seed = "r",
+  seed = 'r',
 }) {
   const rng = makeRng(`${seed}:${events.length}:${currentUnit}`);
   const out = [];
   const used = new Set(seen);
 
-  const wrongIds = [
-    ...new Set(
-      events.filter((e) => !e.correct && !e.refresher).map((e) => e.id),
-    ),
-  ];
+  const wrongIds = [...new Set(events.filter((e) => !e.correct && !e.refresher).map((e) => e.id))];
 
   // 1) own misses from earlier levels
   for (const id of rng.shuffle(wrongIds)) {
@@ -141,17 +123,11 @@ export function chooseRefreshers({
     if (e.correct) s.right++;
   }
   const weakUnits = Object.entries(stats)
-    .filter(
-      ([u, s]) =>
-        Number(u) < currentUnit && s.total >= 3 && s.right / s.total < 0.6,
-    )
+    .filter(([u, s]) => Number(u) < currentUnit && s.total >= 3 && s.right / s.total < 0.6)
     .map(([u]) => Number(u));
 
   const candidates = bank.filter(
-    (q) =>
-      !used.has(q.id) &&
-      !q.boss &&
-      (weakUnits.includes(q.unit) || q.unit < currentUnit),
+    (q) => !used.has(q.id) && !q.boss && (weakUnits.includes(q.unit) || q.unit < currentUnit)
   );
   for (const q of rng.shuffle(candidates)) {
     if (out.length >= limit) break;
@@ -195,65 +171,14 @@ export function strengthMap(events) {
     map[unit] = {
       ...s,
       accuracy: acc,
-      band: acc >= 0.8 ? "strong" : acc >= 0.5 ? "revise" : "practice",
+      band: acc >= 0.8 ? 'strong' : acc >= 0.5 ? 'revise' : 'practice',
     };
   }
   return map;
 }
 
 export const BAND_INFO = {
-  strong: { icon: "shieldCheck", label: "Strong", note: "Keep it up!" },
-  revise: {
-    icon: "alertTriangle",
-    label: "Revise",
-    note: "A quick refresh will lock it in.",
-  },
-  practice: {
-    icon: "compass",
-    label: "Needs practice",
-    note: "Try practice mode on this topic.",
-  },
+  strong: { icon: '🟢', label: 'Strong', note: 'Keep it up!' },
+  revise: { icon: '🟡', label: 'Revise', note: 'A quick refresh will lock it in.' },
+  practice: { icon: '🔴', label: 'Needs practice', note: 'Try practice mode on this topic.' },
 };
-
-/**
- * Universal answer judgment for all question types and mini try-agains.
- * Shared across server and client to avoid rule drift.
- */
-export function judge(q, given, _player = null) {
-  if (
-    given == null ||
-    given === "" ||
-    (Array.isArray(given) && !given.length)
-  ) {
-    return { correct: false, given: null };
-  }
-
-  if (q.type === "fill-blank") {
-    const norm = (s) =>
-      String(s ?? "")
-        .trim()
-        .replace(/^["']|["']$/g, "")
-        .toLowerCase();
-    const ok = (q.accepted || []).some((a) => norm(a) === norm(given));
-    return { correct: ok, given: String(given) };
-  }
-
-  if (q.type === "match") {
-    const map = given && typeof given === "object" ? given : {};
-    const pairs = q.pairs || [];
-    const correct = pairs.filter((p, i) => map[i] === p.right).length;
-    return {
-      correct: pairs.length > 0 && correct === pairs.length,
-      matchCorrect: correct,
-      matchTotal: pairs.length,
-      given: map,
-    };
-  }
-
-  const arr = Array.isArray(given) ? given : [given];
-  const target = [...(q.answer || [])].sort();
-  const got = [...arr].sort();
-  const ok =
-    target.length === got.length && target.every((t, i) => t === got[i]);
-  return { correct: ok, given: got.join(",") };
-}
